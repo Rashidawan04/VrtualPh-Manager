@@ -10,30 +10,42 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: Row(
-                children: [
-                  _buildSidebar(),
-                  Expanded(
-                    child: _buildWorkspace(),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact = constraints.maxWidth < 900;
+
+            return Column(
+              children: [
+                _buildHeader(compact),
+                Expanded(
+                  child: Row(
+                    children: [
+                      _buildSidebar(compact),
+                      Expanded(
+                        child: _buildWorkspace(compact),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            _buildFooter(),
-          ],
+                ),
+                _buildFooter(),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  // --------------------------------------------------
+  // HEADER
+  // --------------------------------------------------
+
+  Widget _buildHeader(bool compact) {
     return Container(
-      height: 68,
-      padding: const EdgeInsets.symmetric(horizontal: 22),
+      height: 64,
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 12 : 22,
+      ),
       decoration: const BoxDecoration(
         border: Border(
           bottom: BorderSide(color: Colors.white10),
@@ -44,28 +56,40 @@ class DashboardScreen extends StatelessWidget {
           const Icon(
             Icons.smartphone_rounded,
             color: AppTheme.accent,
-            size: 29,
+            size: 27,
           ),
-          const SizedBox(width: 12),
-          const Text(
-            'VrtualPh Manager',
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
+          const SizedBox(width: 10),
+          const Flexible(
+            child: Text(
+              'VrtualPh Manager',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-          const SizedBox(width: 14),
-          const Text(
-            'ANDROID MULTI-INSTANCE',
-            style: TextStyle(
-              fontSize: 10,
-              color: AppTheme.muted,
-              letterSpacing: 1.3,
+          if (!compact) ...[
+            const SizedBox(width: 14),
+            const Flexible(
+              child: Text(
+                'ANDROID MULTI-INSTANCE',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: AppTheme.muted,
+                  letterSpacing: 1.1,
+                ),
+              ),
             ),
-          ),
+          ],
           const Spacer(),
-          _statusChip('Runtime not started'),
-          const SizedBox(width: 12),
+          if (!compact) ...[
+            _statusChip('Runtime not started'),
+            const SizedBox(width: 10),
+          ],
           IconButton(
             onPressed: () {},
             tooltip: 'Settings',
@@ -76,161 +100,270 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSidebar() {
+  // --------------------------------------------------
+  // SIDEBAR
+  // --------------------------------------------------
+
+  Widget _buildSidebar(bool compact) {
     return Container(
-      width: 205,
+      width: compact ? 64 : 195,
       color: AppTheme.surface,
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: ListView(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 8,
+          vertical: 14,
+        ),
         children: [
-          const SizedBox(height: 15),
-          const Text(
-            'WORKSPACE',
-            style: TextStyle(
-              color: AppTheme.muted,
-              fontSize: 10,
-              letterSpacing: 1.4,
+          if (!compact)
+            const Padding(
+              padding: EdgeInsets.only(
+                left: 8,
+                bottom: 14,
+                top: 8,
+              ),
+              child: Text(
+                'WORKSPACE',
+                style: TextStyle(
+                  color: AppTheme.muted,
+                  fontSize: 10,
+                  letterSpacing: 1.4,
+                ),
+              ),
             ),
+          _navItem(
+            Icons.dashboard_outlined,
+            'Dashboard',
+            true,
+            compact,
           ),
-          const SizedBox(height: 14),
-          _navItem(Icons.dashboard_outlined, 'Dashboard', true),
-          _navItem(Icons.devices_outlined, 'Instances', false),
-          _navItem(Icons.grid_view_rounded, 'Live Workspace', false),
-          _navItem(Icons.android_rounded, 'APK Manager', false),
-          const SizedBox(height: 25),
-          const Text(
-            'MANAGEMENT',
-            style: TextStyle(
-              color: AppTheme.muted,
-              fontSize: 10,
-              letterSpacing: 1.4,
+          _navItem(
+            Icons.devices_outlined,
+            'Instances',
+            false,
+            compact,
+          ),
+          _navItem(
+            Icons.grid_view_rounded,
+            'Live Workspace',
+            false,
+            compact,
+          ),
+          _navItem(
+            Icons.android_rounded,
+            'APK Manager',
+            false,
+            compact,
+          ),
+          if (!compact) ...[
+            const SizedBox(height: 22),
+            const Padding(
+              padding: EdgeInsets.only(left: 8, bottom: 14),
+              child: Text(
+                'MANAGEMENT',
+                style: TextStyle(
+                  color: AppTheme.muted,
+                  fontSize: 10,
+                  letterSpacing: 1.4,
+                ),
+              ),
             ),
+          ],
+          _navItem(
+            Icons.memory_rounded,
+            'Resources',
+            false,
+            compact,
           ),
-          const SizedBox(height: 14),
-          _navItem(Icons.memory_rounded, 'Resources', false),
-          _navItem(Icons.backup_outlined, 'Backups', false),
-          _navItem(Icons.settings_outlined, 'Settings', false),
-          const Spacer(),
-          const Divider(color: Colors.white12),
-          const Text(
-            'VrtualPh Manager',
-            style: TextStyle(
-              fontSize: 11,
-              color: AppTheme.muted,
+          _navItem(
+            Icons.backup_outlined,
+            'Backups',
+            false,
+            compact,
+          ),
+          _navItem(
+            Icons.settings_outlined,
+            'Settings',
+            false,
+            compact,
+          ),
+          if (!compact) ...[
+            const SizedBox(height: 24),
+            const Divider(color: Colors.white12),
+            const Padding(
+              padding: EdgeInsets.all(8),
+              child: Text(
+                'VrtualPh Manager\nPhase 1 - Foundation',
+                style: TextStyle(
+                  fontSize: 10,
+                  color: AppTheme.muted,
+                  height: 1.8,
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: 5),
-          const Text(
-            'Phase 1 - Foundation',
-            style: TextStyle(fontSize: 10),
-          ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _navItem(IconData icon, String label, bool selected) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 5),
-      decoration: BoxDecoration(
-        color: selected
-            ? AppTheme.accent.withValues(alpha: 0.16)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: ListTile(
-        dense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-        leading: Icon(
-          icon,
-          size: 18,
-          color: selected ? AppTheme.accent : AppTheme.muted,
-        ),
-        title: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: selected ? Colors.white : AppTheme.muted,
+  Widget _navItem(
+    IconData icon,
+    String label,
+    bool selected,
+    bool compact,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: Tooltip(
+        message: label,
+        child: Container(
+          decoration: BoxDecoration(
+            color: selected
+                ? AppTheme.accent.withValues(alpha: 0.16)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
           ),
+          child: compact
+              ? IconButton(
+                  onPressed: () {},
+                  tooltip: label,
+                  icon: Icon(
+                    icon,
+                    size: 19,
+                    color: selected
+                        ? AppTheme.accent
+                        : AppTheme.muted,
+                  ),
+                )
+              : ListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                  ),
+                  leading: Icon(
+                    icon,
+                    size: 18,
+                    color: selected
+                        ? AppTheme.accent
+                        : AppTheme.muted,
+                  ),
+                  title: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: selected
+                          ? Colors.white
+                          : AppTheme.muted,
+                    ),
+                  ),
+                ),
         ),
       ),
     );
   }
 
-  Widget _buildWorkspace() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Dashboard',
-            style: TextStyle(
-              fontSize: 25,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 7),
-          const Text(
-            'Manage independent Android environments from one window.',
-            style: TextStyle(
-              color: AppTheme.muted,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 25),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
+  // --------------------------------------------------
+  // MAIN WORKSPACE
+  // --------------------------------------------------
+
+  Widget _buildWorkspace(bool compact) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final padding = compact ? 14.0 : 24.0;
+
+        return SingleChildScrollView(
+          padding: EdgeInsets.all(padding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _statCard('Configured instances', '0', Icons.devices),
-              _statCard('Running instances', '0', Icons.play_circle_outline),
-              _statCard('Available resources', '--', Icons.memory),
-            ],
-          ),
-          const SizedBox(height: 28),
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: AppTheme.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white10),
+              const Text(
+                'Dashboard',
+                style: TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 7),
+              const Text(
+                'Manage independent Android environments from one window.',
+                style: TextStyle(
+                  color: AppTheme.muted,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 22),
+
+              // Statistics
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
                 children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.grid_view, color: AppTheme.accent),
-                      SizedBox(width: 10),
-                      Text(
-                        'Android Workspace',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
+                  _statCard(
+                    'Configured instances',
+                    '0',
+                    Icons.devices,
+                  ),
+                  _statCard(
+                    'Running instances',
+                    '0',
+                    Icons.play_circle_outline,
+                  ),
+                  _statCard(
+                    'Available resources',
+                    '--',
+                    Icons.memory,
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+
+              // Android workspace
+              Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(
+                  minHeight: 300,
+                ),
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppTheme.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white10),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(
+                          Icons.grid_view,
+                          color: AppTheme.accent,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Your independent Android environments will appear here.',
-                    style: TextStyle(
-                      color: AppTheme.muted,
-                      fontSize: 12,
+                        SizedBox(width: 10),
+                        Text(
+                          'Android Workspace',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const Expanded(
-                    child: Center(
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Your independent Android environments will appear here.',
+                      style: TextStyle(
+                        color: AppTheme.muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 45),
+                    const Center(
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             Icons.smartphone_rounded,
-                            size: 65,
+                            size: 60,
                             color: AppTheme.muted,
                           ),
                           SizedBox(height: 14),
@@ -238,9 +371,10 @@ class DashboardScreen extends StatelessWidget {
                             'No Android instances created',
                             style: TextStyle(fontSize: 14),
                           ),
-                          SizedBox(height: 6),
+                          SizedBox(height: 7),
                           Text(
                             'Android runtime integration is coming in Phase 2.',
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               color: AppTheme.muted,
                               fontSize: 11,
@@ -249,17 +383,26 @@ class DashboardScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 35),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  Widget _statCard(String label, String value, IconData icon) {
+  // --------------------------------------------------
+  // STATISTICS CARD
+  // --------------------------------------------------
+
+  Widget _statCard(
+    String label,
+    String value,
+    IconData icon,
+  ) {
     return Container(
       width: 190,
       padding: const EdgeInsets.all(16),
@@ -270,7 +413,11 @@ class DashboardScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppTheme.accent, size: 20),
+          Icon(
+            icon,
+            color: AppTheme.accent,
+            size: 20,
+          ),
           const SizedBox(height: 12),
           Text(
             value,
@@ -292,6 +439,10 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+  // --------------------------------------------------
+  // STATUS
+  // --------------------------------------------------
+
   Widget _statusChip(String label) {
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -312,9 +463,13 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+  // --------------------------------------------------
+  // FOOTER
+  // --------------------------------------------------
+
   Widget _buildFooter() {
     return Container(
-      height: 35,
+      height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: const BoxDecoration(
         border: Border(
@@ -323,7 +478,11 @@ class DashboardScreen extends StatelessWidget {
       ),
       child: const Row(
         children: [
-          Icon(Icons.circle, color: AppTheme.success, size: 8),
+          Icon(
+            Icons.circle,
+            color: AppTheme.success,
+            size: 8,
+          ),
           SizedBox(width: 8),
           Text(
             'Management service ready',
